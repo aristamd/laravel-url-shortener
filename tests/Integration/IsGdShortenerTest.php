@@ -23,7 +23,9 @@ class IsGdShortenerTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->shortener = new IsGdShortener(new Client, 'https://is.gd', false);
+        // Use the real Guzzle client for integration
+        $client = new Client();
+        $this->shortener = new IsGdShortener($client, 'https://is.gd', false);
     }
 
     /**
@@ -33,10 +35,17 @@ class IsGdShortenerTest extends TestCase
      */
     public function testShorten()
     {
-        $shortUrl = $this->shortener->shorten('https://google.com');
+        $originalUrl = 'https://google.com';
+        $shortUrl = $this->shortener->shorten($originalUrl);
 
         $this->assertValidUrl($shortUrl);
-        $this->assertRedirectsTo('https://google.com', $shortUrl, 1);
+        $this->assertStringStartsWith('https://is.gd/', $shortUrl);
+
+        // Check that the short URL redirects to the original URL
+        $client = new Client(['allow_redirects' => false]);
+        $response = $client->request('GET', $shortUrl, ['allow_redirects' => false]);
+        $this->assertTrue($response->hasHeader('Location'));
+        $this->assertSame($originalUrl, $response->getHeaderLine('Location'));
     }
 
     /**
@@ -46,10 +55,17 @@ class IsGdShortenerTest extends TestCase
      */
     public function testShortenAsync()
     {
-        $promise = $this->shortener->shortenAsync('https://google.com');
+        $originalUrl = 'https://google.com';
+        $promise = $this->shortener->shortenAsync($originalUrl);
 
         $this->assertInstanceOf(PromiseInterface::class, $promise);
         $this->assertValidUrl($shortUrl = $promise->wait());
-        $this->assertRedirectsTo('https://google.com', $shortUrl, 1);
+        $this->assertStringStartsWith('https://is.gd/', $shortUrl);
+
+        // Check that the short URL redirects to the original URL
+        $client = new Client(['allow_redirects' => false]);
+        $response = $client->request('GET', $shortUrl, ['allow_redirects' => false]);
+        $this->assertTrue($response->hasHeader('Location'));
+        $this->assertSame($originalUrl, $response->getHeaderLine('Location'));
     }
 }
