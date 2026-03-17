@@ -33,18 +33,10 @@ class TinyUrlShortenerTest extends TestCase
      */
     public function testShorten()
     {
-        try {
-            $shortUrl = $this->shortener->shorten('https://google.com');
-            fwrite(STDERR, "Shortened URL: $shortUrl\n");
-            $this->assertValidUrl($shortUrl);
-            if (empty($shortUrl) || !filter_var($shortUrl, FILTER_VALIDATE_URL)) {
-                $this->fail('Shortened URL is not valid: ' . var_export($shortUrl, true));
-            }
-            $this->assertRedirectsTo('https://google.com', $shortUrl, 1);
-        } catch (\Throwable $e) {
-            fwrite(STDERR, "Exception in testShorten: " . $e->getMessage() . "\n");
-            $this->fail('Exception thrown: ' . $e->getMessage());
-        }
+        $shortUrl = $this->shortener->shorten('https://google.com');
+
+        $this->assertValidUrl($shortUrl);
+        $this->assertRedirectsTo('https://google.com', $shortUrl, 1);
     }
 
     /**
@@ -54,16 +46,10 @@ class TinyUrlShortenerTest extends TestCase
      */
     public function testShortenAsync()
     {
-        try {
-            $promise = $this->shortener->shortenAsync('https://google.com');
-            $shortUrl = $promise->wait();
-            fwrite(STDERR, "Shortened URL (async): $shortUrl\n");
-            $this->assertInstanceOf(PromiseInterface::class, $promise);
-            $this->assertValidUrl($shortUrl);
-            $this->assertRedirectsTo('https://google.com', $shortUrl, 1);
-        } catch (\Throwable $e) {
-            fwrite(STDERR, "Exception in testShortenAsync: " . $e->getMessage() . "\n");
-            $this->fail('Exception thrown: ' . $e->getMessage());
-        }
+        $promise = $this->shortener->shortenAsync('https://google.com');
+
+        $this->assertInstanceOf(PromiseInterface::class, $promise);
+        $this->assertValidUrl($shortUrl = $promise->wait());
+        $this->assertRedirectsTo('https://google.com', $shortUrl, 1);
     }
 }
