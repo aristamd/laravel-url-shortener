@@ -1,5 +1,8 @@
 # Changelog
 
+## [v0.4.2](https://github.com/aristamd/laravel-url-shortener/releases/tag/v0.4.2) (2026-03-17)
+- Bump `psr/http-message` to `^1.0|^2.0`
+
 ## [v0.3.2](https://github.com/LaraCrafts/laravel-url-shortener/releases/tag/v0.3.2) (2019-09-12)
 - Fix shorten function not being accessible from UrlGenerator and UrlShortenerManager
 
